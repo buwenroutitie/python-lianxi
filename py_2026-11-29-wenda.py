@@ -5,7 +5,7 @@ import urllib.request
 URL = "https://api.deepseek.com/chat/completions"
 KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 
-messages = []
+messages = [{"role": "system", "content": "你是老师。回答用纯文字，不要用星号、井号、美元符号等格式符号，控制在 40 字以内。"}]
 
 while True:
     question = input("你问：")
@@ -32,5 +32,5 @@ while True:
     messages.append({"role": "assistant", "content": answer})
 
     print("它答：", answer)
-    print("（这次用了", result["usage"]["total_tokens"], "个 token）")
+    print("（这次用了", result["usage"]["total_tokens"], "个 token)")
     print()

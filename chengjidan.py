@@ -1,4 +1,5 @@
 import sys
+from pingyu import xie_pingyu
 lines = []
 from PIL import Image, ImageDraw, ImageFont
 FONT = "C:/windows/Fonts/msyh.ttc"
@@ -38,7 +39,17 @@ if len(students) == 0:
     print("students.txt 里没有读到任何学生，请检查文件内容")
     sys.exit()
 
-lines.append("姓名\t平均分\t名次\t状态")
+print("正在生成评语，每个学生要等几秒……")
+count = 0
+for student in students:
+    count = count + 1
+    print("  正在写第", count, "个：", student.name)
+    try:
+        student.pingyu = xie_pingyu(student.name, round(student.average(), 1))
+    except Exception:
+        student.pingyu = "（这次没写出来）"
+
+lines.append("姓名\t平均分\t名次\t状态\t评语")
 for student in students:
     avg = student.average()
 
@@ -54,7 +65,7 @@ for student in students:
 
     student.rank = rank
     student.status = status
-    lines.append(f"{student.name}\t{avg}\t{rank}\t{status}")
+    lines.append(f"{student.name}\t{avg}\t{rank}\t{status}\t{student.pingyu}")
 
 total = 0
 for student in students:
@@ -88,7 +99,10 @@ with open("chengjidan.txt", "w", encoding="utf-8") as f:
         f.write(line + "\n")
 
 n = len(students)
-W, H = 640, 480 + n * 36
+row_h = 36
+rows_y = 192
+stats_y = rows_y + n * row_h + 24
+W, H = 640, stats_y + 5 * row_h + 30
 img = Image.new("RGB", (W, H), "white")
 draw = ImageDraw.Draw(img)
 
@@ -102,9 +116,9 @@ draw.text((160, 100), "平均分", font=font_body, fill="black")
 draw.text((280, 100), "名次", font=font_body, fill="black")
 draw.text((400, 100), "状态", font=font_body, fill="black")
 
-draw.line((40, 168 + n * 36, 600, 168 + n * 36), fill="black", width=2)
+draw.line((40, 168, 600, 168), fill="black", width=2)
 
-y = 192 + n * 36
+y = rows_y
 for student in students:
     draw.text((40, y), student.name, font=font_body, fill="black")
     draw.text((160, y), f"{student.average()}", font=font_body, fill="black")
@@ -112,7 +126,7 @@ for student in students:
     draw.text((400, y), student.status, font=font_body, fill="black")
     y = y + 36
 
-draw.line((40, 276, 600, 276), fill="black", width=2)
+draw.line((40, stats_y - 12, 600, stats_y - 12), fill="black", width=2)
 
 stats = [
     f"班级平均分：{total/len(students)}",
@@ -122,7 +136,7 @@ stats = [
     f"及格率：{round(rate,1)}%",
 ]
 
-y = 300
+y = stats_y
 for stat in stats:
     draw.text((40, y), stat, font=font_body, fill="black")
     y = y + 36
