@@ -102,31 +102,34 @@ n = len(students)
 row_h = 36
 rows_y = 192
 stats_y = rows_y + n * row_h + 24
-W, H = 640, stats_y + 5 * row_h + 30
+W, H = 1280, stats_y + 5 * row_h + 30
 img = Image.new("RGB", (W, H), "white")
 draw = ImageDraw.Draw(img)
 
 font_title = ImageFont.truetype(FONT, 32)
 font_body = ImageFont.truetype(FONT, 24)
+font_comment = ImageFont.truetype(FONT, 20)
 
 draw.text((40, 24), "高一（3）班 周测成绩单", font=font_title, fill="black")
 
 draw.text((40, 100), "姓名", font=font_body, fill="black")
-draw.text((160, 100), "平均分", font=font_body, fill="black")
-draw.text((280, 100), "名次", font=font_body, fill="black")
-draw.text((400, 100), "状态", font=font_body, fill="black")
+draw.text((170, 100), "平均分", font=font_body, fill="black")
+draw.text((300, 100), "名次", font=font_body, fill="black")
+draw.text((430, 100), "状态", font=font_body, fill="black")
+draw.text((560, 100), "评语", font=font_body, fill="black")
 
-draw.line((40, 168, 600, 168), fill="black", width=2)
+draw.line((40, 168, 1240, 168), fill="black", width=2)
 
 y = rows_y
 for student in students:
     draw.text((40, y), student.name, font=font_body, fill="black")
-    draw.text((160, y), f"{student.average()}", font=font_body, fill="black")
-    draw.text((280, y), f"{student.rank}", font=font_body, fill="black")
-    draw.text((400, y), student.status, font=font_body, fill="black")
+    draw.text((170, y), f"{student.average()}", font=font_body, fill="black")
+    draw.text((300, y), f"{student.rank}", font=font_body, fill="black")
+    draw.text((430, y), student.status, font=font_body, fill="black")
+    draw.text((560, y), student.pingyu, font=font_comment, fill="black")
     y = y + 36
 
-draw.line((40, stats_y - 12, 600, stats_y - 12), fill="black", width=2)
+draw.line((40, stats_y - 12, 1240, stats_y - 12), fill="black", width=2)
 
 stats = [
     f"班级平均分：{total/len(students)}",
